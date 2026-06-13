@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Onarchy POD Studio AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#020617;--surface:#0f172a;--card:#1e293b;--border:#334155;--text:#94a3b8;--white:#fff;--brand:#6366f1;--brand-light:#818cf8;--purple:#8b5cf6;--cyan:#06b6d4;--emerald:#10b981;--amber:#f59e0b;--pink:#ec4899;--red:#ef4444}
+html,body,#root{height:100%;width:100%;overflow:hidden;background:var(--bg);color:var(--white);font-family:'Inter',system-ui,sans-serif}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:rgba(100,116,139,.3);border-radius:3px}
+.layout{display:flex;height:100vh;width:100vw}
+.sidebar{width:240px;background:var(--bg);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;transition:width .3s}
+.sidebar.collapsed{width:68px}
+.sidebar .logo{padding:20px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px}
+.sidebar .logo-icon{width:36px;height:36px;border-radius:12px;background:linear-gradient(135deg,var(--brand),var(--purple));display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.sidebar .logo-text h2{font-size:14px;font-weight:700;color:var(--white)}
+.sidebar .logo-text p{font-size:10px;color:var(--text);text-transform:uppercase;letter-spacing:1px}
+.sidebar nav{flex:1;padding:12px 8px;overflow-y:auto}
+.sidebar nav button{width:100%;display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:8px;border:none;background:none;color:var(--text);font-size:13px;font-weight:500;cursor:pointer;transition:all .2s;text-align:left}
+.sidebar nav button:hover{background:var(--card);color:var(--white)}
+.sidebar nav button.active{background:rgba(99,102,241,.15);color:var(--brand-light)}
+.sidebar nav button.active::before{content:'';position:absolute;left:0;width:3px;height:20px;background:var(--brand);border-radius:0 3px 3px 0}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{height:36px;background:var(--bg);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 12px;flex-shrink:0}
+.topbar .title{font-size:12px;color:var(--text);font-weight:600}
+.content{flex:1;overflow-y:auto;padding:24px}
+.card{background:rgba(15,23,42,.6);border:1px solid rgba(51,65,85,.3);border-radius:12px;padding:20px;transition:border-color .2s}
+.card:hover{border-color:rgba(99,102,241,.3)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 20px;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;transition:all .2s;border:none;outline:none}
+.btn-primary{background:linear-gradient(135deg,var(--brand),#4f46e5);color:var(--white)}
+.btn-primary:hover{box-shadow:0 0 20px rgba(99,102,241,.4);transform:translateY(-1px)}
+.btn-secondary{background:var(--card);color:var(--white);border:1px solid var(--border)}
+input,textarea,select{background:var(--surface);border:1px solid var(--border);color:var(--white);border-radius:8px;padding:10px 14px;font-size:13px;outline:none;width:100%;font-family:inherit}
+input:focus,textarea:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(99,102,241,.1)}
+input::placeholder,textarea::placeholder{color:rgba(100,116,139,.6)}
+.gradient-text{background:linear-gradient(135deg,#6366f1,#8b5cf6,#ec4899);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.stat-card{background:rgba(15,23,42,.6);border:1px solid rgba(51,65,85,.3);border-radius:12px;padding:20px}
+.stat-card .icon{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:12px;font-size:18px}
+.stat-card .value{font-size:28px;font-weight:700;color:var(--white)}
+.stat-card .label{font-size:13px;color:var(--text);margin-top:4px}
+.actions-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+.action-card{background:rgba(15,23,42,.6);border:1px solid rgba(51,65,85,.3);border-radius:12px;padding:24px 16px;text-align:center;cursor:pointer;transition:all .2s}
+.action-card:hover{transform:scale(1.03);border-color:rgba(99,102,241,.3)}
+.action-card .icon{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-size:20px;color:white}
+.action-card .label{font-size:13px;color:var(--text)}
+.action-card:hover .label{color:var(--white)}
+.tag{display:inline-flex;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:500;cursor:pointer;transition:all .2s}
+.tag.active{background:var(--brand);color:var(--white)}
+.tag:not(.active){background:var(--card);color:var(--text)}
+.tag:not(.active):hover{color:var(--white)}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.grid-5{display:grid;grid-template-columns:repeat(5,1fr);gap:16px}
+.flex{display:flex}.gap-2{gap:8px}.gap-3{gap:12px}.gap-4{gap:16px}
+.flex-col{flex-direction:column}.items-center{align-items:center}.justify-between{justify-content:space-between}
+.mb-2{margin-bottom:8px}.mb-3{margin-bottom:12px}.mb-4{margin-bottom:16px}.mb-6{margin-bottom:24px}
+.mt-1{margin-top:4px}.mt-2{margin-top:8px}
+.p-3{padding:12px}.p-4{padding:16px}
+.text-sm{font-size:13px}.text-xs{font-size:11px}.text-lg{font-size:18px}.text-2xl{font-size:24px}.text-3xl{font-size:30px}
+.font-bold{font-weight:700}.font-semibold{font-weight:600}.font-medium{font-weight:500}
+.text-white{color:var(--white)}.text-brand{color:var(--brand-light)}
+.w-full{width:100%}
+.rounded-xl{border-radius:12px}.rounded-lg{border-radius:8px}.rounded-full{border-radius:9999px}
+.bg-card{background:var(--card)}
+.space-y-4>*+*,.space-y-6>*+*{margin-top:16px}
+.empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:80px 0;text-align:center}
+.empty-state .icon{width:80px;height:80px;border-radius:20px;background:rgba(30,41,59,.5);display:flex;align-items:center;justify-content:center;margin-bottom:16px;font-size:32px;color:var(--border)}
+.style-grid{display:flex;flex-wrap:wrap;gap:8px}
+.btn-sm{padding:6px 12px;font-size:12px;border-radius:6px}
+.progress{height:4px;background:var(--card);border-radius:2px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--brand),var(--purple));border-radius:2px}
+textarea{resize:vertical;min-height:60px}
+.placeholder-img{width:100%;height:100%;background:linear-gradient(135deg,var(--surface),var(--card));display:flex;align-items:center;justify-content:center;color:var(--border);font-size:40px}
+.image-card{position:relative;border-radius:12px;overflow:hidden;aspect-ratio:1;background:var(--card);border:1px solid rgba(51,65,85,.3);cursor:pointer;transition:border-color .2s}
+.image-card:hover{border-color:rgba(99,102,241,.3)}
+.image-card .overlay{position:absolute;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;gap:8px;opacity:0;transition:opacity .2s}
+.image-card:hover .overlay{opacity:1}
+.image-card .overlay button{padding:8px;border-radius:8px;background:rgba(255,255,255,.1);border:none;color:white;cursor:pointer;font-size:14px}
+.image-card .overlay button:hover{background:rgba(255,255,255,.2)}
+.image-card .bottom{position:absolute;bottom:0;left:0;right:0;padding:12px;background:linear-gradient(transparent,rgba(0,0,0,.8))}
+.tab-bar{display:flex;gap:4px;background:var(--card);border-radius:8px;padding:4px;width:fit-content}
+.tab-bar button{padding:8px 16px;border-radius:6px;border:none;font-size:13px;font-weight:500;cursor:pointer;transition:all .2s;background:none;color:var(--text)}
+.tab-bar button.active{background:var(--brand);color:var(--white)}
+.upload-zone{border:2px dashed rgba(99,102,241,.3);border-radius:12px;padding:48px;text-align:center;cursor:pointer;transition:border-color .2s}
+.upload-zone:hover{border-color:rgba(99,102,241,.5)}
+.toast{position:fixed;bottom:16px;right:16px;z-index:9999;display:flex;flex-direction:column;gap:8px;max-width:380px}
+.toast-item{padding:12px 16px;border-radius:12px;display:flex;align-items:center;gap:12px;animation:slideUp .3s ease;font-size:13px;backdrop-filter:blur(20px)}
+.toast-success{border:1px solid rgba(16,185,129,.3);background:rgba(16,185,129,.1)}
+.toast-info{border:1px solid rgba(96,165,250,.3);background:rgba(96,165,250,.1)}
+.toast-warning{border:1px solid rgba(245,158,11,.3);background:rgba(245,158,11,.1)}
+.toast-error{border:1px solid rgba(239,68,68,.3);background:rgba(239,68,68,.1)}
+@keyframes slideUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.page{animation:fadeIn .3s ease}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+const { useState, useEffect, useCallback } = React;
+const store = { page:'dashboard', setPage:p=>{store.page=p;render()}, toasts:[], notify:(type,msg)=>{const id=Date.now();store.toasts=[...store.toasts,{id,type,msg}];render();setTimeout(()=>{store.toasts=store.toasts.filter(t=>t.id!==id);render()},4000)} };
+const pages=['dashboard','ai-generator','design-library','metadata','research','bulk-processing','export','prompt-engine','brand-mode','settings'];
+const nav=[
+  {id:'dashboard',label:'Dashboard',icon:'📊'},
+  {id:'ai-generator',label:'AI Generator',icon:'✨',color:'#8b5cf6'},
+  {id:'design-library',label:'Design Library',icon:'📁',color:'#06b6d4'},
+  {id:'metadata',label:'Metadata',icon:'🏷️',color:'#10b981'},
+  {id:'research',label:'POD Research',icon:'🔍',color:'#f59e0b'},
+  {id:'bulk-processing',label:'Bulk Processing',icon:'📑',color:'#ec4899'},
+  {id:'export',label:'Export',icon:'📤',color:'#06b6d4'},
+  {id:'prompt-engine',label:'Prompt Engine',icon:'⚡',color:'#8b5cf6'},
+  {id:'brand-mode',label:'Brand Mode',icon:'👑',color:'#f59e0b'},
+];
+
+function Sidebar(){
+  return React.createElement('aside',{className:'sidebar',style:{position:'relative'}},
+    React.createElement('div',{className:'logo'},
+      React.createElement('div',{className:'logo-icon'},'⚡'),
+      React.createElement('div',{className:'logo-text'},React.createElement('h2',null,'Onarchy'),React.createElement('p',null,'POD Studio AI'))
+    ),
+    React.createElement('nav',null,
+      nav.map(n=>React.createElement('button',{key:n.id,onClick:()=>store.setPage(n.id),className:store.page===n.id?'active':'',style:{position:'relative'}},
+        React.createElement('span',null,n.icon),React.createElement('span',null,n.label)
+      ))
+    ),
+    React.createElement('div',{style:{padding:'12px 8px',borderTop:'1px solid var(--border)'}},
+      React.createElement('button',{onClick:()=>store.setPage('settings'),className:store.page==='settings'?'active':'',style:{width:'100%',display:'flex',alignItems:'center',gap:'12px',padding:'10px 12px',borderRadius:'8px',border:'none',background:store.page==='settings'?'rgba(99,102,241,.15)':'none',color:store.page==='settings'?'var(--brand-light)':'var(--text)',fontSize:'13px',fontWeight:'500',cursor:'pointer'}},React.createElement('span',null,'⚙️'),React.createElement('span',null,'Settings'))
+    )
+  );
+}
+
+function Dashboard(){
+  const stats=[
+    {label:'Total Designs',value:'0',icon:'🖼️',color:'rgba(139,92,246,.2)'},
+    {label:'Generated',value:'0',icon:'✨',color:'rgba(6,182,212,.2)'},
+    {label:'Metadata Ready',value:'0',icon:'🏷️',color:'rgba(16,185,129,.2)'},
+    {label:'Exports',value:'0',icon:'📤',color:'rgba(245,158,11,.2)'}
+  ];
+  const actions=[
+    {label:'AI Generator',icon:'✨',color:'linear-gradient(135deg,#8b5cf6,#7c3aed)',page:'ai-generator'},
+    {label:'Design Library',icon:'📁',color:'linear-gradient(135deg,#06b6d4,#2563eb)',page:'design-library'},
+    {label:'POD Research',icon:'🔍',color:'linear-gradient(135deg,#f59e0b,#ea580c)',page:'research'},
+    {label:'Prompt Engine',icon:'⚡',color:'linear-gradient(135deg,#ec4899,#e11d48)',page:'prompt-engine'},
+    {label:'Brand Mode',icon:'👑',color:'linear-gradient(135deg,#eab308,#d97706)',page:'brand-mode'},
+    {label:'Bulk Process',icon:'📑',color:'linear-gradient(135deg,#10b981,#059669)',page:'bulk-processing'}
+  ];
+  return React.createElement('div',{className:'page',style:{display:'flex',flexDirection:'column',gap:'32px'}},
+    React.createElement('div',null,
+      React.createElement('h1',{style:{fontSize:'30px',fontWeight:'700',marginBottom:'8px'}},'Welcome to ',React.createElement('span',{className:'gradient-text'},'Onarchy POD Studio AI')),
+      React.createElement('p',{style:{color:'var(--text)',fontSize:'16px'}},'Your all-in-one Print-on-Demand design studio.')
+    ),
+    React.createElement('div',{className:'stats-grid'},stats.map((s,i)=>React.createElement('div',{key:i,className:'stat-card'},
+      React.createElement('div',{className:'icon',style:{background:s.color}},s.icon),
+      React.createElement('div',{className:'value'},s.value),React.createElement('div',{className:'label'},s.label)
+    ))),
+    React.createElement('div',null,
+      React.createElement('h2',{style:{fontSize:'18px',fontWeight:'600',marginBottom:'16px'}},'Quick Actions'),
+      React.createElement('div',{className:'actions-grid'},actions.map((a,i)=>React.createElement('div',{key:i,className:'action-card',onClick:()=>store.setPage(a.page)},
+        React.createElement('div',{className:'icon',style:{background:a.color}},a.icon),
+        React.createElement('div',{className:'label'},a.label)
+      )))
+    ),
+    React.createElement('div',{className:'grid-2'},
+      React.createElement('div',{className:'card'},
+        React.createElement('h3',{style:{fontSize:'14px',fontWeight:'600',marginBottom:'16px'}},'Getting Started'),
+        React.createElement('div',{style:{display:'flex',flexDirection:'column',gap:'8px'}},
+          ['Generate your first AI design','Upload designs to your library','Research trending POD niches','Generate metadata','Export your data'].map((t,i)=>React.createElement('button',{key:i,onClick:()=>store.setPage(nav[i+1]?.id||'ai-generator'),style:{display:'flex',alignItems:'center',gap:'12px',padding:'12px',borderRadius:'8px',background:'rgba(30,41,59,.3)',border:'none',color:'var(--text)',cursor:'pointer',textAlign:'left',width:'100%',fontSize:'13px',transition:'all .2s'},onMouseEnter:e=>e.target.style.color='white',onMouseLeave:e=>e.target.style.color='var(--text)'},
+            React.createElement('span',{style:{width:'20px',height:'20px',borderRadius:'50%',border:'2px solid var(--border)',display:'inline-block',flexShrink:'0'}}),t))
+        )
+      ),
+      React.createElement('div',{className:'card'},
+        React.createElement('h3',{style:{fontSize:'14px',fontWeight:'600',marginBottom:'16px'}},'Recent Activity'),
+        React.createElement('div',{style:{display:'flex',alignItems:'center',gap:'12px',padding:'12px',borderRadius:'8px',background:'rgba(30,41,59,.3)'}},
+          React.createElement('span',{style:{width:'32px',height:'32px',borderRadius:'8px',background:'rgba(99,102,241,.2)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:'14px'}},'⚡'),
+          React.createElement('div',null,React.createElement('p',{style:{fontSize:'13px'}},'Welcome to Onarchy POD Studio AI'),React.createElement('p',{style:{fontSize:'11px',color:'var(--text)',marginTop:'2px'}},'Just now'))
+        )
+      )
+    )
+  );
+}
+
+function AIGenerator(){
+  const [prompt,setPrompt]=useState('');const [neg,setNeg]=useState('');const [style,setStyle]=useState('Streetwear');
+  const [model,setModel]=useState('Flux Schnell');const [ratio,setRatio]=useState('1:1');const [res,setRes]=useState('1024x1024');
+  const [batch,setBatch]=useState(1);const [generating,setGenerating]=useState(false);const [images,setImages]=useState([]);
+  const styles=['Streetwear','Vintage','Y2K','Graffiti','Tattoo','Anime','Minimalist','Luxury','Gothic','Cyberpunk','Psychedelic','Vector','POD Bestseller'];
+  const generate=()=>{
+    if(!prompt.trim()){store.notify('warning','Enter a prompt');return}
+    setGenerating(true);
+    setTimeout(()=>{
+      const newImgs=Array.from({length:batch},(_,i)=>`https://placehold.co/512x512/0f172a/6366f1?text=Design+${Date.now().toString().slice(-3)}-${i+1}`);
+      setImages(prev=>[...newImgs,...prev]);setGenerating(false);
+      store.notify('success',`${batch} design${batch>1?'s':''} generated!`);
+    },2000);
+  };
+  return React.createElement('div',{className:'page',style:{display:'flex',flexDirection:'column',gap:'24px'}},
+    React.createElement('div',{className:'flex items-center justify-between'},
+      React.createElement('div',null,React.createElement('h1',{style:{fontSize:'24px',fontWeight:'700'}},'✨ AI Design Generator'),React.createElement('p',{style:{color:'var(--text)',marginTop:'4px'}},'Generate stunning POD designs with AI')),
+    ),
+    React.createElement('div',{style:{display:'grid',gridTemplateColumns:'1fr 2fr',gap:'24px'}},
+      React.createElement('div',{className:'card',style:{display:'flex',flexDirection:'column',gap:'16px'}},
+        React.createElement('div',null,React.createElement('label',{style:{fontSize:'13px',fontWeight:'500',color:'var(--text)',display:'block',marginBottom:'8px'}},'Prompt *'),
+          React.createElement('textarea',{value:prompt,onChange:e=>setPrompt(e.target.value),rows:4,placeholder:'A cool streetwear skull design with roses...',style:{width:'100%'}})),
+        React.createElement('div',null,React.createElement('label',{style:{fontSize:'13px',fontWeight:'500',color:'var(--text)',display:'block',marginBottom:'8px'}},'Negative Prompt'),
+          React.createElement('textarea',{value:neg,onChange:e=>setNeg(e.target.value),rows:2,placeholder:'blurry, low quality...',style:{width:'100%'}})),
+        React.createElement('div',null,React.createElement('label',{style:{fontSize:'13px',fontWeight:'500',color:'var(--text)',display:'block',marginBottom:'8px'}},'Style'),
+          React.createElement('div',{className:'style-grid'},styles.map(s=>React.createElement('button',{key:s,onClick:()=>setStyle(s),className:`tag ${style===s?'active':''}`},s)))),
+        React.createElement('div',{style:{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'12px'}},
+          React.createElement('div',null,React.createElement('label',{style:{fontSize:'13px',fontWeight:'500',color:'var(--text)',display:'block',marginBottom:'8px'}},'Model'),
+            React.createElement('select',{value:model,onChange:e=>setModel(e.target.value)},['Flux Schnell','Flux Dev','SDXL','SD 3.5'].map(m=>React.createElement('option',{key:m,value:m},m)))),
+          React.createElement('div',null,React.createElement('label',{style:{fontSize:'13px',fontWeight:'500',color:'var(--text)',display:'block',marginBottom:'8px'}},'Aspect Ratio'),
+            React.createElement('select',{value:ratio,onChange:e=>setRatio(e.target.value)},['1:1','4:3','3:4','16:9','9:16'].map(r=>React.createElement('option',{key:r,value:r},r)))),
+          React.createElement('div',null,React.createElement('label',{style:{fontSize:'13px',fontWeight:'500',color:'var(--text)',display:'block',marginBottom:'8px'}},'Resolution'),
+            React.createElement('select',{value:res,onChange:e=>setRes(e.target.value)},['512x512','768x768','1024x1024','1536x1536'].map(r=>React.createElement('option',{key:r,value:r},r)))),
+          React.createElement('div',null,React.createElement('label',{style:{fontSize:'13px',fontWeight:'500',color:'var(--text)',display:'block',marginBottom:'8px'}},'Batch'),
+            React.createElement('input',{type:'number',min:1,max:10,value:batch,onChange:e=>setBatch(parseInt(e.target.value)||1)}))
+        ),
+        React.createElement('button',{onClick:generate,disabled:generating,className:'btn btn-primary w-full',style:{opacity:generating?.5:1}},generating?'Generating...':`Generate Design${batch>1?'s':''}`)
+      ),
+      React.createElement('div',{className:'card'},
+        React.createElement('h3',{style:{fontSize:'14px',fontWeight:'600',marginBottom:'16px'}},'Generated Designs',React.createElement('span',{style:{color:'var(--text)',fontSize:'12px',marginLeft:'8px'}},`(${images.length})`)),
+        images.length===0?
+          React.createElement('div',{className:'empty-state'},
+            React.createElement('div',{className:'icon'},'✨'),
+            React.createElement('p',{style:{color:'var(--text)',fontSize:'16px'}},'No designs generated yet'),
+            React.createElement('p',{style:{color:'var(--border)',fontSize:'13px',marginTop:'4px'}},'Enter a prompt and click Generate')
+          ):
+          React.createElement('div',{style:{display:'grid',gridTemplateColumns:'repeat(3,1fr)',gap:'16px'}},
+            images.map((img,i)=>React.createElement('div',{key:i,className:'image-card'},
+              React.createElement('img',{src:img,alt:`Design ${i+1}`,style:{width:'100%',height:'100%',objectFit:'cover'}}),
+              React.createElement('div',{className:'overlay'},
+                React.createElement('button',null,'🔍'),React.createElement('button',null,'📥'),React.createElement('button',{style:{background:'rgba(239,68,68,.2)'}},'🗑️')
+              )
+            ))
+          )
+      )
+    )
+  );
+}
+
+function DesignLibrary(){
+  const [query,setQuery]=useState('');const [view,setView]=useState('grid');
+  return React.createElement('div',{className:'page',style:{display:'flex',flexDirection:'column',gap:'24px'}},
+    React.createElement('div',null,React.createElement('h1',{style:{fontSize:'24px',fontWeight:'700'}},'📁 Design Library'),React.createElement('p',{style:{color:'var(--text)',marginTop:'4px'}},'Manage and organize your designs')),
+    React.createElement('div',{className:'flex gap-3',style:{alignItems:'center'}},
+      React.createElement('input',{value:query,onChange:e=>setQuery(e.target.value),placeholder:'Search designs...',style:{flex:1}}),
+      React.createElement('div',{style:{display:'flex',background:'var(--card)',borderRadius:'8px',padding:'4px',gap:'4px'}},
+        React.createElement('button',{onClick:()=>setView('grid'),style:{padding:'8px',borderRadius:'6px',border:'none',background:view==='grid'?'rgba(99,102,241,.2)':'none',color:view==='grid'?'var(--brand-light)':'var(--text)',cursor:'pointer'}},'▦'),
+        React.createElement('button',{onClick:()=>setView('list'),style:{padding:'8px',borderRadius:'6px',border:'none',background:view==='list'?'rgba(99,102,241,.2)':'none',color:view==='list'?'var(--brand-light)':'var(--text)',cursor:'pointer'}},'☰')
+      )
+    ),
+    React.createElement('div',{className:'upload-zone'},React.createElement('div',{style:{fontSize:'40px',marginBottom:'12px',color:'var(--brand)'}},'📤'),React.createElement('p',{style:{color:'var(--white)',fontWeight:'500'}},'Drop files here or click to upload'),React.createElement('p',{style:{color:'var(--text)',fontSize:'13px',marginTop:'4px'}},'PNG, JPG, WEBP up to 50MB')),
+    React.createElement('div',{className:'empty-state'},React.createElement('div',{className:'icon'},'📁'),React.createElement('p',{style:{color:'var(--text)',fontSize:'16px'}},'No designs yet'),React.createElement('p',{style:{color:'var(--border)',fontSize:'13px',marginTop:'4px'}},'Upload designs or generate with AI'))
+  );
+}
+
+function MetadataPage(){
+  const [tab,setTab]=useState('etsy');const [gen,setGen]=useState(false);
+  const data={etsy:{title:'Skull Streetwear T-Shirt Design - Gothic Punk',desc:'Premium skull streetwear design for t-shirts and hoodies.',tags:'skull,streetwear,gothic,punk,t-shirt,alternative,dark,tattoo,rock,biker'},redbubble:{title:'Skull Streetwear Gothic Punk',desc:'Bold skull design for stickers and tees.',tags:'skull,gothic,streetwear,punk,alternative,dark,edgy,tattoo'},amazon:{title:'Skull Streetwear Gothic Punk T-Shirt',desc:'Great for skull lovers.',tags:'skull,streetwear,gothic,punk,tshirt,graphic tee,alternative,dark'}}[tab];
+  return React.createElement('div',{className:'page',style:{display:'flex',flexDirection:'column',gap:'24px'}},
+    React.createElement('div',{className:'flex items-center justify-between'},
+      React.createElement('div',null,React.createElement('h1',{style:{fontSize:'24px',fontWeight:'700'}},'🏷️ AI Metadata Generator'),React.createElement('p',{style:{color:'var(--text)',marginTop:'4px'}},'Generate SEO-optimized titles, descriptions, and tags')),
+      React.createElement('button',{onClick:()=>{setGen(true);store.notify('success','Metadata generated!')},className:'btn btn-primary'},'Generate')
+    ),
+    React.createElement('div',{className:'tab-bar'},
+      [{id:'etsy',label:'Etsy'},{id:'redbubble',label:'Redbubble'},{id:'amazon',label:'Amazon'}].map(t=>React.createElement('button',{key:t.id,onClick:()=>setTab(t.id),className:tab===t.id?'active':''},t.label))
+    ),
+    gen?React.createElement('div',{className:'space-y-4',style:{display:'flex',flexDirection:'column',gap:'16px'}},
+      React.createElement('div',{className:'card'},React.createElement('label',{style:{fontSize:'13px',fontWeight:'500',color:'var(--text)',display:'block',marginBottom:'8px'}},'Title'),React.createElement('p',{style:{background:'var(--surface)',padding:'12px',borderRadius:'8px',fontSize:'13px'}},data.title)),
+      React.createElement('div',{className:'card'},React.createElement('label',{style:{fontSize:'13px',fontWeight:'500',color:'var(--text)',display:'block',marginBottom:'8px'}},'Description'),React.createElement('p',{style:{background:'var(--surface)',padding:'12px',borderRadius:'8px',fontSize:'13px'}},data.desc)),
+      React.createElement('div',{className:'card'},React.createElement('label',{style:{fontSize:'13px',fontWeight:'500',color:'var(--text)',display:'block',marginBottom:'8px'}},'Tags'),
+        React.createElement('div',{style:{display:'flex',flexWrap:'wrap',gap:'8px'}},data.tags.split(',').map((t,i)=>React.createElement('span',{key:i,style:{padding:'4px 12px',borderRadius:'20px',background:'rgba(99,102,241,.15)',color:'var(--brand-light)',fontSize:'12px',fontWeight:'500'}},t.trim()))))
+    ):React.createElement('div',{className:'card empty-state'},React.createElement('div',{className:'icon'},'🏷️'),React.createElement('p',{style:{color:'var(--text)'}},'Click Generate to create metadata'))
+  );
+}
+
+function Research(){
+  const [kw,setKw]=useState('');const [res,setRes]=useState(null);const [loading,setLoading]=useState(false);
+  const go=()=>{if(!kw.trim())return;setLoading(true);setTimeout(()=>{setRes({comp:Math.floor(Math.random()*100),trend:Math.floor(Math.random()*100),vol:Math.floor(Math.random()*50000)+1000,related:[`${kw} design`,`${kw} shirt`,`${kw} hoodie`,`cool ${kw}`,`vintage ${kw}`,`${kw} aesthetic`],niches:['Streetwear','Vintage','Minimalist','Gothic','Retro']});setLoading(false);store.notify('success','Research complete!')},1500)};
+  return React.createElement('div',{className:'page',style:{display:'flex',flexDirection:'column',gap:'24px'}},
+    React.createElement('div',null,React.createElement('h1',{style:{fontSize:'24px',fontWeight:'700'}},'🔍 POD Research'),React.createElement('p',{style:{color:'var(--text)',marginTop:'4px'}},'Research trending niches and keywords')),
+    React.createElement('div',{className:'flex gap-3'},
+      React.createElement('input',{value:kw,onChange:e=>setKw(e.target.value),placeholder:'Enter keyword, niche, or topic...',style:{flex:1},onKeyDown:e=>e.key==='Enter'&&go()}),
+      React.createElement('button',{onClick:go,disabled:loading,className:'btn btn-primary'},loading?'Researching...':'Research')
+    ),
+    res&&React.createElement('div',{style:{display:'flex',flexDirection:'column',gap:'24px'}},
+      React.createElement('div',{className:'stats-grid'},
+        React.createElement('div',{className:'stat-card'},React.createElement('div',{className:'label'},'Competition'),React.createElement('div',{className:'value'},`${res.comp}/100`),React.createElement('div',{className:'progress',style:{marginTop:'8px'}},React.createElement('div',{className:'progress-fill',style:{width:`${res.comp}%`}}))),
+        React.createElement('div',{className:'stat-card'},React.createElement('div',{className:'label'},'Trend Score'),React.createElement('div',{className:'value'},`${res.trend}/100`),React.createElement('div',{className:'progress',style:{marginTop:'8px'}},React.createElement('div',{className:'progress-fill',style:{width:`${res.trend}%`}}))),
+        React.createElement('div',{className:'stat-card'},React.createElement('div',{className:'label'},'Search Volume'),React.createElement('div',{className:'value'},res.vol.toLocaleString()))
+      ),
+      React.createElement('div',{className:'card'},React.createElement('h3',{style:{fontSize:'14px',fontWeight:'600',marginBottom:'12px'}},'Related Keywords'),React.createElement('div',{style:{display:'flex',flexWrap:'wrap',gap:'8px'}},res.related.map((r,i)=>React.createElement('span',{key:i,style:{padding:'6px 14px',borderRadius:'8px',background:'var(--card)',color:'var(--text)',fontSize:'13px',cursor:'pointer'}},r)))),
+      React.createElement('div',{className:'card'},React.createElement('h3',{style:{fontSize:'14px',fontWeight:'600',marginBottom:'12px'}},'Popular Niches'),React.createElement('div',{style:{display:'flex',gap:'12px'}},res.niches.map((n,i)=>React.createElement('span',{key:i,style:{padding:'8px 16px',borderRadius:'12px',background:'rgba(99,102,241,.15)',color:'var(--brand-light)',fontSize:'13px',fontWeight:'500'}},n))))
+    )
+  );
+}
+
+function BulkProcessing(){
+  return React.createElement('div',{className:'page',style:{display:'flex',flexDirection:'column',gap:'24px'}},
+    React.createElement('div',null,React.createElement('h1',{style:{fontSize:'24px',fontWeight:'700'}},'📑 Bulk Processing'),React.createElement('p',{style:{color:'var(--text)',marginTop:'4px'}},'Process multiple designs at once')),
+    React.createElement('div',{className:'card'},React.createElement('div',{style:{display:'flex',flexDirection:'column',gap:'12px'}},
+      ['Generate Metadata','Generate Titles','Generate Descriptions','Generate Tags','Export Data'].map((action,i)=>React.createElement('div',{key:i,style:{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'16px',borderRadius:'8px',background:'rgba(30,41,59,.3)'}},
+        React.createElement('span',{style:{fontSize:'14px'}},action),
+        React.createElement('button',{className:'btn btn-secondary btn-sm',style:{padding:'6px 16px'}},'Start')
+      ))
+    )),
+    React.createElement('div',{className:'card empty-state'},React.createElement('div',{className:'icon'},'📑'),React.createElement('p',{style:{color:'var(--text)'}},'Select designs to start bulk processing'))
+  );
+}
+
+function ExportPage(){
+  return React.createElement('div',{className:'page',style:{display:'flex',flexDirection:'column',gap:'24px'}},
+    React.createElement('div',null,React.createElement('h1',{style:{fontSize:'24px',fontWeight:'700'}},'📤 Export'),React.createElement('p',{style:{color:'var(--text)',marginTop:'4px'}},'Export your designs and metadata')),
+    React.createElement('div',{className:'grid-3'},
+      [{fmt:'CSV',icon:'📊',desc:'Spreadsheet compatible'},{fmt:'XLSX',icon:'📈',desc:'Advanced formatting'},{fmt:'JSON',icon:'🔧',desc:'Developer friendly'}].map((e,i)=>React.createElement('div',{key:i,className:'card',style:{textAlign:'center',cursor:'pointer'},onClick:()=>store.notify('info',`${e.fmt} export - no data yet`)},
+        React.createElement('div',{style:{fontSize:'40px',marginBottom:'12px'}},e.icon),
+        React.createElement('h3',{style:{fontSize:'16px',fontWeight:'600',marginBottom:'4px'}},e.fmt),
+        React.createElement('p',{style:{fontSize:'13px',color:'var(--text)'}},e.desc)
+      ))
+    ),
+    React.createElement('div',{className:'card empty-state'},React.createElement('div',{className:'icon'},'📤'),React.createElement('p',{style:{color:'var(--text)'}},'No data to export yet'))
+  );
+}
+
+function PromptEngine(){
+  const [topic,setTopic]=useState('');const [sty,setSty]=useState('Streetwear');const [aud,setAud]=useState('Young Adults');
+  const [result,setResult]=useState('');
+  const styles=['Streetwear','Motivation','Fitness','Anime','Cats','Dogs','Gaming','Business','Luxury','Minimalist'];
+  const generate=()=>{
+    if(!topic.trim()){store.notify('warning','Enter a topic');return}
+    const prompts={
+      flux:`${topic}, ${sty.toLowerCase()} design, high quality, detailed, POD ready, transparent background, vector style, clean lines, vibrant colors, ${aud.toLowerCase()} aesthetic`,
+      sdxl:`(${topic}:1.4), ${sty.toLowerCase()} style, masterpiece, best quality, high resolution, detailed artwork, POD design, t-shirt ready, $(aud.toLowerCase()) theme`,
+      midj:`${topic} ${sty.toLowerCase()} design for ${aud.toLowerCase()}, clean vector illustration, flat colors, bold lines, POD optimized --ar 1:1 --s 750 --q 2`
+    };
+    setResult(JSON.stringify(prompts,null,2));store.notify('success','Prompts generated!');
+  };
+  return React.createElement('div',{className:'page',style:{display:'flex',flexDirection:'column',gap:'24px'}},
+    React.createElement('div',null,React.createElement('h1',{style:{fontSize:'24px',fontWeight:'700'}},'⚡ Prompt Engine'),React.createElement('p',{style:{color:'var(--text)',marginTop:'4px'}},'Build optimized prompts for POD designs')),
+    React.createElement('div',{className:'card',style:{display:'flex',flexDirection:'column',gap:'16px'}},
+      React.createElement('div',{style:{display:'grid',gridTemplateColumns:'1fr 1fr 1fr',gap:'12px'}},
+        React.createElement('div',null,React.createElement('label',{style:{fontSize:'13px',fontWeight:'500',color:'var(--text)',display:'block',marginBottom:'8px'}},'Topic'),React.createElement('input',{value:topic,onChange:e=>setTopic(e.target.value),placeholder:'e.g. Skull, Tiger, Motivation'})),
+        React.createElement('div',null,React.createElement('label',{style:{fontSize:'13px',fontWeight:'500',color:'var(--text)',display:'block',marginBottom:'8px'}},'Style'),React.createElement('select',{value:sty,onChange:e=>setSty(e.target.value)},styles.map(s=>React.createElement('option',{key:s,value:s},s)))),
+        React.createElement('div',null,React.createElement('label',{style:{fontSize:'13px',fontWeight:'500',color:'var(--text)',display:'block',marginBottom:'8px'}},'Audience'),React.createElement('select',{value:aud,onChange:e=>setAud(e.target.value)},['Young Adults','Teens','Adults','Kids','Men','Women'].map(a=>React.createElement('option',{key:a,value:a},a))))
+      ),
+      React.createElement('button',{onClick:generate,className:'btn btn-primary'},'Generate Prompts')
+    ),
+    result&&React.createElement('div',{className:'card'},React.createElement('h3',{style:{fontSize:'14px',fontWeight:'600',marginBottom:'12px'}},'Generated Prompts'),
+      React.createElement('pre',{style:{background:'var(--surface)',padding:'16px',borderRadius:'8px',fontSize:'12px',overflow:'auto',whiteSpace:'pre-wrap',fontFamily:'monospace',color:'var(--text)'}},result))
+  );
+}
+
+function BrandMode(){
+  const [idea,setIdea]=useState('');const [assets,setAssets]=useState([]);
+  const generate=()=>{if(!idea.trim())return;const newAssets=[{type:'Logo Concept',content:`Logo for "${idea}" - Modern minimal design with bold typography and geometric elements`},{type:'Slogan',content:`"${idea} - Wear Your Story"`},{type:'Collection',content:`"${idea}" Premium Collection: Hoodies, Tees, Caps, Accessories`},{type:'Instagram Post',content:`Flat lay photography of ${idea} clothing collection with moody lighting and aesthetic arrangement`}];setAssets([...newAssets,...assets]);store.notify('success','Brand assets generated!')};
+  return React.createElement('div',{className:'page',style:{display:'flex',flexDirection:'column',gap:'24px'}},
+    React.createElement('div',null,React.createElement('h1',{style:{fontSize:'24px',fontWeight:'700'}},'👑 Onarchy Brand Mode'),React.createElement('p',{style:{color:'var(--text)',marginTop:'4px'}},'Build your clothing brand identity')),
+    React.createElement('div',{className:'card',style:{display:'flex',gap:'12px'}},
+      React.createElement('input',{value:idea,onChange:e=>setIdea(e.target.value),placeholder:'Enter brand name or concept...',style:{flex:1}}),
+      React.createElement('button',{onClick:generate,className:'btn btn-primary'},'Generate')
+    ),
+    assets.length>0?React.createElement('div',{style:{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'16px'}},
+      assets.map((a,i)=>React.createElement('div',{key:i,className:'card'},
+        React.createElement('span',{style:{padding:'4px 10px',borderRadius:'6px',background:'rgba(245,158,11,.15)',color:'var(--amber)',fontSize:'11px',fontWeight:'600',textTransform:'uppercase'}},a.type),
+        React.createElement('p',{style:{marginTop:'12px',fontSize:'14px',lineHeight:'1.6'}},a.content)
+      ))
+    ):React.createElement('div',{className:'card empty-state'},React.createElement('div',{className:'icon'},'👑'),React.createElement('p',{style:{color:'var(--text)'}},'Enter your brand concept to generate assets'))
+  );
+}
+
+function Settings(){
+  return React.createElement('div',{className:'page',style:{display:'flex',flexDirection:'column',gap:'24px'}},
+    React.createElement('div',null,React.createElement('h1',{style:{fontSize:'24px',fontWeight:'700'}},'⚙️ Settings'),React.createElement('p',{style:{color:'var(--text)',marginTop:'4px'}},'Configure your application')),
+    React.createElement('div',{className:'card'},
+      React.createElement('h3',{style:{fontSize:'14px',fontWeight:'600',marginBottom:'16px'}},'ComfyUI Connection'),
+      React.createElement('div',{style:{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'12px'}},
+        React.createElement('div',null,React.createElement('label',{style:{fontSize:'13px',fontWeight:'500',color:'var(--text)',display:'block',marginBottom:'8px'}},'Host'),React.createElement('input',{defaultValue:'localhost',placeholder:'localhost'})),
+        React.createElement('div',null,React.createElement('label',{style:{fontSize:'13px',fontWeight:'500',color:'var(--text)',display:'block',marginBottom:'8px'}},'Port'),React.createElement('input',{defaultValue:'8188',placeholder:'8188'}))
+      ),
+      React.createElement('button',{className:'btn btn-primary',style:{marginTop:'16px'},onClick:()=>store.notify('success','Settings saved!')},'Save Settings')
+    ),
+    React.createElement('div',{className:'card'},
+      React.createElement('h3',{style:{fontSize:'14px',fontWeight:'600',marginBottom:'16px'}},'About'),
+      React.createElement('p',{style:{fontSize:'13px',color:'var(--text)',lineHeight:'1.8'}},'Onarchy POD Studio AI v1.0.0',React.createElement('br'),React.createElement('br'),'A complete Print-on-Demand design studio with AI generation, metadata management, and export tools.',React.createElement('br'),'All data is stored locally. No server required.')
+    )
+  );
+}
+
+const pageMap={dashboard:Dashboard,'ai-generator':AIGenerator,'design-library':DesignLibrary,metadata:MetadataPage,research:Research,'bulk-processing':BulkProcessing,export:ExportPage,'prompt-engine':PromptEngine,'brand-mode':BrandMode,settings:Settings};
+
+function App(){
+  const Page=pageMap[store.page]||Dashboard;
+  return React.createElement('div',{className:'layout'},
+    React.createElement(Sidebar,null),
+    React.createElement('div',{className:'main'},
+      React.createElement('div',{className:'topbar'},React.createElement('span',{className:'title'},'⚡ Onarchy POD Studio AI'),React.createElement('span',{style:{fontSize:'11px',color:'var(--text)'}},'v1.0.0')),
+      React.createElement('div',{className:'content'},React.createElement(Page,null))
+    ),
+    store.toasts.length>0&&React.createElement('div',{className:'toast'},store.toasts.map(t=>React.createElement('div',{key:t.id,className:`toast-item toast-${t.type}`},
+      t.type==='success'?'✅':t.type==='error'?'❌':t.type==='warning'?'⚠️':'ℹ️',
+      React.createElement('span',null,t.msg)
+    )))
+  );
+}
+
+function render(){ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(App,null))}
+render();
+</script>
+</body>
+</html>
